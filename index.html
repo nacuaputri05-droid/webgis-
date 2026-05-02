@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <title>WebGIS Universitas Futuristik</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+    <style>
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            font-family: 'Segoe UI', sans-serif;
+            background: #0f172a;
+        }
+
+        /* MAP */
+        #map {
+            position: absolute;
+            right: 0;
+            width: 75%;
+            height: 100%;
+        }
+
+        /* SIDEBAR */
+        #sidebar {
+            position: absolute;
+            left: 0;
+            width: 25%;
+            height: 100%;
+            background: linear-gradient(180deg, #020617, #0f172a);
+            color: #e2e8f0;
+            padding: 20px;
+            overflow-y: auto;
+            border-right: 1px solid #1e293b;
+        }
+
+        #sidebar h2 {
+            margin-top: 0;
+            color: #38bdf8;
+        }
+
+        .item {
+            padding: 10px;
+            margin: 8px 0;
+            background: #1e293b;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .item:hover {
+            background: #38bdf8;
+            color: black;
+        }
+
+        /* Glow effect */
+        .leaflet-container {
+            background: #020617;
+        }
+
+        /* Popup dark */
+        .leaflet-popup-content-wrapper {
+            background: #1e293b;
+            color: white;
+        }
+
+        .leaflet-popup-tip {
+            background: #1e293b;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="sidebar">
+        <h2>🎓 Universitas</h2>
+        <div id="list"></div>
+    </div>
+
+    <div id="map"></div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script>
+        // ==============================
+        // DATA (SAMA DARI KAMU)
+        // ==============================
+        const data = {
+            "type": "FeatureCollection",
+            "features": [
+                { "type": "Feature", "properties": { "name": "Universitas Diponegoro" }, "geometry": { "type": "Point", "coordinates": [110.4234041, -6.9940541] } },
+                { "type": "Feature", "properties": { "name": "Universitas Semarang" }, "geometry": { "type": "Point", "coordinates": [110.4515668, -6.9813911] } },
+                { "type": "Feature", "properties": { "name": "Universitas Negeri Semarang" }, "geometry": { "type": "Point", "coordinates": [110.397844, -7.0140145] } },
+                { "type": "Feature", "properties": { "name": "Universitas Dian Nuswantoro" }, "geometry": { "type": "Point", "coordinates": [110.4079695, -6.9810772] } },
+                { "type": "Feature", "properties": { "name": "Universitas PGRI Semarang" }, "geometry": { "type": "Point", "coordinates": [110.4486006, -6.98343] } },
+                { "type": "Feature", "properties": { "name": "UNISBANK" }, "geometry": { "type": "Point", "coordinates": [110.3960048, -7.0170162] } },
+                { "type": "Feature", "properties": { "name": "Universitas Stikubank" }, "geometry": { "type": "Point", "coordinates": [110.4166207, -6.9885031] } },
+                { "type": "Feature", "properties": { "name": "Universitas Wahid Hasyim" }, "geometry": { "type": "Point", "coordinates": [110.3873337, -7.0115572] } },
+                { "type": "Feature", "properties": { "name": "Politeknik Kesehatan Semarang" }, "geometry": { "type": "Point", "coordinates": [110.4708874, -7.0033141] } },
+                { "type": "Feature", "properties": { "name": "Universitas AKI" }, "geometry": { "type": "Point", "coordinates": [110.4208303, -6.970175] } }
+            ]
+        };
+
+        // ==============================
+        // MAP DARK
+        // ==============================
+        const map = L.map('map');
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap'
+        }).addTo(map);
+
+        // ==============================
+        // ICON UNIVERSITAS
+        // ==============================
+        const uniIcon = L.icon({
+            iconUrl: "https://cdn-icons-png.flaticon.com/512/3135/3135755.png",
+            iconSize: [32, 32]
+        });
+
+        // ==============================
+        // POPUP
+        // ==============================
+        function createPopup(properties) {
+            let content = "";
+            for (let key in properties) {
+                content += "<b>" + key + "</b>: " + properties[key] + "<br>";
+            }
+            return content;
+        }
+
+        // ==============================
+        // LAYER
+        // ==============================
+        const markers = [];
+
+        const layer = L.geoJSON(data, {
+            pointToLayer: function (feature, latlng) {
+                const marker = L.marker(latlng, { icon: uniIcon });
+                markers.push({ marker, name: feature.properties.name });
+                return marker;
+            },
+            onEachFeature: function (feature, layer) {
+                layer.bindPopup(createPopup(feature.properties));
+            }
+        }).addTo(map);
+
+        // ==============================
+        // SIDEBAR LIST
+        // ==============================
+        const listDiv = document.getElementById("list");
+
+        markers.forEach((item, index) => {
+            const div = document.createElement("div");
+            div.className = "item";
+            div.innerText = item.name;
+
+            div.onclick = () => {
+                map.setView(item.marker.getLatLng(), 17);
+                item.marker.openPopup();
+            };
+
+            listDiv.appendChild(div);
+        });
+
+        // ==============================
+        // AUTO ZOOM
+        // ==============================
+        map.fitBounds(layer.getBounds());
+
+    </script>
+
+</body>
+
+</html>
